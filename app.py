@@ -23,8 +23,7 @@ class User(db.Model):
     progress = db.Column(db.JSON, default=list)
     badges = db.Column(db.JSON, default=list)
 
-with app.app_context():
-    db.create_all()
+
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
