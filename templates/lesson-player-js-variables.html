@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JavaScript: Variables & Data Types - SynTech</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 1rem;
+    }
+    header {
+      background: #333;
+      color: white;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+    }
+    header nav a {
+      color: white;
+      margin-right: 15px;
+      text-decoration: none;
+    }
+    .lesson-step {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      border: 1px solid #ccc;
+    }
+    .quiz-options button, .next-btn {
+      margin-top: 1rem;
+      display: inline-block;
+      background-color: #333;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      margin-right: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .quiz-options button:hover, .next-btn:hover {
+      background-color: #555;
+    }
+    .progress {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    #progress-bar-container {
+      background: #eee;
+      border-radius: 20px;
+      overflow: hidden;
+      height: 15px;
+      margin-bottom: 1rem;
+    }
+    #progress-bar {
+      height: 100%;
+      background: #333;
+      width: 0%;
+      transition: 0.3s;
+    }
+    #progress-label {
+      font-weight: bold;
+    }
+    code {
+      background: #eee;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🧠 JavaScript: Variables & Data Types</h1>
+    <nav>
+      <a href="lessons.html">📚 Modules</a>
+      <a href="lesson-player-js-intro.html">⬅ Previous</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="progress">Step 1 of ...</div>
+    <div id="progress-bar-container"><div id="progress-bar"></div></div>
+    <div id="progress-label">0%</div>
+    <div id="lesson-container"></div>
+  </main>
+
+  <script>
+    const moduleId = "js-variables";
+    const lessons = [
+      {
+        title: "1. What are Variables?",
+        content: "Variables are containers for storing data values. In JavaScript, you can declare variables using <code>let</code>, <code>const</code>, or <code>var</code>."
+      },
+      {
+        title: "2. Declaring Variables",
+        content: "Example: <code>let name = 'Alex';</code><br>Use <code>let</code> for variables that can change, and <code>const</code> for values that shouldn’t change."
+      },
+      {
+        title: "3. Data Types Overview",
+        content: "JavaScript has different data types including:<br>- <code>String</code><br>- <code>Number</code><br>- <code>Boolean</code><br>- <code>Object</code><br>- <code>Array</code><br>- <code>null</code> and <code>undefined</code>"
+      },
+      {
+        title: "4. Quiz: What’s the correct way to declare a variable?",
+        quiz: {
+          question: "Which is the correct syntax?",
+          options: ["const = name 'Alex';", "let name = 'Alex';", "name let = 'Alex';", "var: name = 'Alex';"],
+          answer: 1
+        }
+      },
+      {
+        title: "5. Primitive vs Non-Primitive",
+        content: "<strong>Primitive</strong> types: String, Number, Boolean, null, undefined, Symbol.<br><strong>Non-Primitive</strong>: Object, Array, Function."
+      },
+      {
+        title: "6. Try It: Declaring Multiple Variables",
+        content: `Try this:<br><code>let age = 25;<br>const isStudent = true;</code>`
+      },
+      {
+        title: "7. Quiz: What type is an Array?",
+        quiz: {
+          question: "Which type does <code>[]</code> belong to?",
+          options: ["Object", "Array", "List", "String"],
+          answer: 0
+        }
+      },
+      {
+        title: "8. Summary",
+        content: "You now understand how to declare variables and use basic data types in JavaScript. Up next, you’ll write real logic with operators and conditions!"
+      }
+    ];
+
+    const container = document.getElementById("lesson-container");
+    const progressText = document.querySelector(".progress");
+    const progressBar = document.getElementById("progress-bar");
+    const progressLabel = document.getElementById("progress-label");
+
+    const savedData = JSON.parse(localStorage.getItem(`lesson-${moduleId}`));
+    let stepIndex = (savedData?.savedStep || 1) - 1;
+
+    function showStep(index) {
+      container.innerHTML = "";
+      const step = lessons[index];
+      const div = document.createElement("div");
+      div.className = "lesson-step";
+
+      const title = document.createElement("h2");
+      title.innerText = step.title;
+      div.appendChild(title);
+
+      if (step.content) {
+        const para = document.createElement("p");
+        para.innerHTML = step.content;
+        div.appendChild(para);
+      }
+
+      if (step.quiz) {
+        const q = document.createElement("p");
+        q.innerHTML = step.quiz.question;
+        div.appendChild(q);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "quiz-options";
+
+        step.quiz.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.innerText = opt;
+          btn.onclick = () => {
+            if (i === step.quiz.answer) {
+              showNext();
+            } else {
+              alert("❌ Try again!");
+            }
+          };
+          optionsDiv.appendChild(btn);
+        });
+        div.appendChild(optionsDiv);
+      }
+
+      const navDiv = document.createElement("div");
+      navDiv.style.marginTop = "1rem";
+
+      if (stepIndex > 0) {
+        const backBtn = document.createElement("button");
+        backBtn.innerText = "⬅ Back";
+        backBtn.className = "next-btn";
+        backBtn.onclick = () => {
+          stepIndex--;
+          showStep(stepIndex);
+          updateProgressBar();
+        };
+        navDiv.appendChild(backBtn);
+      }
+
+      if (!step.quiz) {
+        const nextBtn = document.createElement("button");
+        nextBtn.innerText = "Next ➡";
+        nextBtn.className = "next-btn";
+        nextBtn.onclick = showNext;
+        navDiv.appendChild(nextBtn);
+      }
+
+      div.appendChild(navDiv);
+      container.appendChild(div);
+      progressText.innerText = `Step ${index + 1} of ${lessons.length}`;
+    }
+
+    function updateProgressBar() {
+      const percent = Math.round((stepIndex + 1) / lessons.length * 100);
+      progressBar.style.width = `${percent}%`;
+      progressLabel.innerText = `${percent}%`;
+    }
+
+    function showNext() {
+      stepIndex++;
+      if (stepIndex < lessons.length) {
+        showStep(stepIndex);
+        updateProgressBar();
+        localStorage.setItem(`lesson-${moduleId}`, JSON.stringify({
+          id: moduleId,
+          savedStep: stepIndex + 1,
+          progress: Math.round((stepIndex + 1) / lessons.length * 100)
+        }));
+      } else {
+        container.innerHTML = `
+          <div class="lesson-step">
+            <h2>🎉 You completed Variables & Data Types!</h2>
+            <p>Great job! You're now ready to work with logic and flow control.</p>
+            <a href="lessons.html" class="next-btn">📚 Back to Modules</a>
+          </div>
+        `;
+        progressText.innerText = "Complete";
+        progressBar.style.width = "100%";
+        progressLabel.innerText = "100%";
+      }
+    }
+
+    showStep(stepIndex);
+    updateProgressBar();
+  </script>
+</body>
+</html>

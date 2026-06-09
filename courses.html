@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Courses - SynTech</title>
+  <link rel="stylesheet" href="css/courses.css" />
+  <link rel="manifest" href="manifest.json">
+
+</head>
+<body>
+
+  <header> 
+    <h1>Welcome to SynTech</h1>
+    <nav>
+      <a href="#" id="back-link">⬅️ Back</a>
+      <a href="courses.html">Courses</a>
+      <a href="progress.html">Progress</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="course-grid"></section>
+  </main>
+
+  <!-- Course data -->
+  <script>
+    const courses = [
+      {
+        id: "html",
+        title: "HTML Basics",
+        description: "Learn how to structure websites using HTML."
+      },
+      {
+        id: "css",
+        title: "CSS Essentials",
+        description: "Style your websites beautifully with CSS."
+      },
+      {
+        id: "js",
+        title: "JavaScript Fundamentals",
+        description: "Add interactivity to your web pages using JavaScript."
+      }
+    ];
+  </script>
+
+  <!-- Course card renderer -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const courseGrid = document.querySelector(".course-grid");
+
+      if (!courseGrid || !Array.isArray(courses)) {
+        console.error("Course grid not found or courses data missing.");
+        return;
+      }
+
+      courses.forEach(course => {
+        const card = document.createElement("div");
+        card.className = "course-card";
+        card.innerHTML = `
+          <h3>${course.title}</h3>
+          <p>${course.description}</p>
+          <a href="lessons.html?course=${course.id}">View Lessons</a>
+        `;
+        courseGrid.appendChild(card);
+      });
+    });
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.js')
+        .then(reg => console.log("✅ Service Worker registered", reg))
+        .catch(err => console.error("❌ Service Worker registration failed", err));
+    }
+  </script>
+
+  <!-- Back button -->
+  <script>
+    const backLink = document.getElementById('back-link');
+    if (backLink) {
+      backLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        history.back();
+      });
+    }
+  </script>
+
+</body>
+</html>

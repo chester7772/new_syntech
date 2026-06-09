@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JavaScript Introduction - SynTech</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 1rem;
+    }
+    header {
+      background: #333;
+      color: white;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+    }
+    header nav a {
+      color: white;
+      margin-right: 15px;
+      text-decoration: none;
+    }
+    .lesson-step {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      border: 1px solid #ccc;
+    }
+    .quiz-options button, .next-btn {
+      margin-top: 1rem;
+      display: inline-block;
+      background-color: #333;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .quiz-options button:hover {
+      background-color: #555;
+    }
+    .progress {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    #progress-bar-container {
+      background: #eee;
+      border-radius: 20px;
+      overflow: hidden;
+      height: 15px;
+      margin-bottom: 1rem;
+    }
+    #progress-bar {
+      height: 100%;
+      background: #333;
+      width: 0%;
+      transition: 0.3s;
+    }
+    #progress-label {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>💻 Introduction to JavaScript</h1>
+    <nav>
+      <a href="lessons.html">📚 Modules</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="progress">Step 1 of ...</div>
+    <div id="progress-bar-container"><div id="progress-bar"></div></div>
+    <div id="progress-label">0%</div>
+    <div id="lesson-container"></div>
+  </main>
+
+  <script>
+    const moduleId = "js-intro";
+
+    const lessons = [
+      {
+        title: "1. What is JavaScript?",
+        content: "JavaScript is a scripting language used to create dynamic content on websites. It allows for interactive effects like popups, form validation, and animations."
+      },
+      {
+        title: "2. Why Learn JavaScript?",
+        content: "JavaScript is one of the core technologies of the web, alongside HTML and CSS. It is supported by all modern browsers and powers the behavior of most web applications."
+      },
+      {
+        title: "3. JavaScript in the Browser",
+        content: "Browsers have built-in engines that interpret JavaScript. You can write JS in a separate `.js` file or inline using a `<script>` tag."
+      },
+      {
+        title: "4. Quiz: What is JavaScript?",
+        quiz: {
+          question: "What is JavaScript used for?",
+          options: [
+            "Styling web pages",
+            "Defining structure of a page",
+            "Making web pages interactive",
+            "Storing data permanently"
+          ],
+          answer: 2
+        }
+      },
+      {
+        title: "5. Inline vs External Scripts",
+        content: "You can embed JS directly using a <code>&lt;script&gt;</code> tag or link to an external file using <code>src</code>. Inline scripts load faster but are harder to maintain."
+      },
+      {
+        title: "6. Mini Task",
+        content: "Try adding this script to an HTML file to see how JavaScript works:<br><code>&lt;script&gt;alert('Hello JavaScript!')&lt;/script&gt;</code>"
+      },
+      {
+        title: "7. Summary",
+        content: "JavaScript is essential for web development. You’ve now seen what it is, why it matters, and how to get started."
+      }
+    ];
+
+    const container = document.getElementById("lesson-container");
+    const progressText = document.querySelector(".progress");
+    const progressBar = document.getElementById("progress-bar");
+    const progressLabel = document.getElementById("progress-label");
+
+    const savedData = JSON.parse(localStorage.getItem(`lesson-${moduleId}`));
+    let stepIndex = (savedData?.savedStep || 1) - 1;
+    let allowNext = !lessons[stepIndex].quiz;
+
+    function showStep(index) {
+      container.innerHTML = "";
+      const step = lessons[index];
+      allowNext = !step.quiz;
+
+      const div = document.createElement("div");
+      div.className = "lesson-step";
+
+      const title = document.createElement("h2");
+      title.innerText = step.title;
+      div.appendChild(title);
+
+      if (step.content) {
+        const para = document.createElement("p");
+        para.innerHTML = step.content;
+        div.appendChild(para);
+      }
+
+      if (step.quiz) {
+        const q = document.createElement("p");
+        q.innerText = step.quiz.question;
+        div.appendChild(q);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "quiz-options";
+
+        step.quiz.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.innerText = opt;
+          btn.onclick = () => {
+            if (i === step.quiz.answer) {
+              alert("✅ Correct!");
+              allowNext = true;
+              document.getElementById("next-btn").disabled = false;
+            } else {
+              alert("❌ Try again!");
+            }
+          };
+          optionsDiv.appendChild(btn);
+        });
+        div.appendChild(optionsDiv);
+      }
+
+      const navDiv = document.createElement("div");
+      navDiv.style.marginTop = "1rem";
+
+      if (stepIndex > 0) {
+        const backBtn = document.createElement("button");
+        backBtn.innerText = "Back";
+        backBtn.className = "next-btn";
+        backBtn.onclick = () => {
+          stepIndex--;
+          showStep(stepIndex);
+          updateProgressBar();
+        };
+        navDiv.appendChild(backBtn);
+      }
+
+      const nextBtn = document.createElement("button");
+      nextBtn.id = "next-btn";
+      nextBtn.innerText = "Next";
+      nextBtn.className = "next-btn";
+      nextBtn.disabled = !allowNext;
+      nextBtn.onclick = () => {
+        if (allowNext) {
+          showNext();
+        } else {
+          alert("❗ Please select the correct answer first.");
+        }
+      };
+      navDiv.appendChild(nextBtn);
+
+      div.appendChild(navDiv);
+      container.appendChild(div);
+      progressText.innerText = `Step ${index + 1} of ${lessons.length}`;
+    }
+
+    function updateProgressBar() {
+      const percent = Math.round((stepIndex + 1) / lessons.length * 100);
+      progressBar.style.width = `${percent}%`;
+      progressLabel.innerText = `${percent}%`;
+    }
+
+    function showNext() {
+      stepIndex++;
+      if (stepIndex < lessons.length) {
+        showStep(stepIndex);
+        updateProgressBar();
+        localStorage.setItem(`lesson-${moduleId}`, JSON.stringify({
+          id: moduleId,
+          savedStep: stepIndex + 1,
+          progress: Math.round((stepIndex + 1) / lessons.length * 100)
+        }));
+      } else {
+        container.innerHTML = `
+          <div class="lesson-step">
+            <h2>🎉 You finished this lesson!</h2>
+            <p>Great job completing Introduction to JavaScript.</p>
+            <a href="lessons.html" class="next-btn">📚 Back to Modules</a>
+          </div>
+        `;
+        progressText.innerText = "Complete";
+        progressBar.style.width = "100%";
+        progressLabel.innerText = "100%";
+      }
+    }
+
+    showStep(stepIndex);
+    updateProgressBar();
+  </script>
+</body>
+</html>

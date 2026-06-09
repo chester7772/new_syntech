@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syntech - Community Hub</title>
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00d4ff;
+            opacity: 0.6;
+            animation: float 8s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100px) translateX(50px); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 15, 35, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #00d4ff;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #00d4ff, #0066cc);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(45deg, #00d4ff, #0066cc);
+            color: white;
+        }
+
+        /* Main Content */
+        .main {
+            margin-top: 80px;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #00d4ff, #ffffff, #00d4ff);
+            background-size: 200% 200%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+        }
+
+        @keyframes gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #b0b0b0;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Community Stats */
+        .community-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 212, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #00d4ff;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #b0b0b0;
+            font-weight: 500;
+        }
+
+        /* Tournaments Section */
+        .tournaments-section {
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #00d4ff;
+            text-align: center;
+        }
+
+        .tournaments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .tournament-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .tournament-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+            border-color: rgba(0, 212, 255, 0.4);
+        }
+
+        .tournament-header {
+            height: 120px;
+            background: linear-gradient(45deg, #00d4ff, #0066cc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tournament-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .tournament-content {
+            padding: 1.5rem;
+        }
+
+        .tournament-title {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .tournament-description {
+            color: #b0b0b0;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .tournament-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .tournament-prize {
+            background: linear-gradient(45deg, #00d4ff, #0066cc);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .tournament-participants {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .tournament-status {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-live {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid #22c55e;
+        }
+
+        .status-upcoming {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid #fbbf24;
+        }
+
+        .status-ended {
+            background: rgba(156, 163, 175, 0.2);
+            color: #9ca3af;
+            border: 1px solid #9ca3af;
+        }
+
+        /* Leaderboard Section */
+        .leaderboard-section {
+            margin-bottom: 4rem;
+        }
+
+        .leaderboard {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .leaderboard-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .leaderboard-title {
+            font-size: 1.8rem;
+            color: #00d4ff;
+            font-weight: 700;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 1rem;
+        }
+
+        .rank-1 { background: linear-gradient(45deg, #ffd700, #ffed4e); color: #000; }
+        .rank-2 { background: linear-gradient(45deg, #c0c0c0, #e5e7eb); color: #000; }
+        .rank-3 { background: linear-gradient(45deg, #cd7f32, #f59e0b); color: #fff; }
+        .rank-other { background: rgba(0, 212, 255, 0.2); color: #00d4ff; }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-name {
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 0.2rem;
+        }
+
+        .player-score {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+        }
+
+        .player-points {
+            color: #00d4ff;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Discussion Section */
+        .discussion-section {
+            margin-bottom: 4rem;
+        }
+
+        .discussion-topics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .topic-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 212, 255, 0.4);
+        }
+
+        .topic-title {
+            font-size: 1.2rem;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .topic-preview {
+            color: #b0b0b0;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .topic-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .topic-author {
+            color: #00d4ff;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .tournaments-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .nav-link {
+                padding: 0.5rem 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles" id="particles"></div>
+    
+    <header class="header">
+        <nav class="nav">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">ST</div>
+                <span>Syntech</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">🏠</span>
+                    
+                </a></li>
+                <li><a href="#" class="nav-link">
+                    <span class="nav-icon">🎯</span>
+                    
+                </a></li>
+                <li><a href="community.html" class="nav-link active">
+                    <span class="nav-icon">👥</span>
+                
+                </a></li>
+                <li><a href="profile.html" class="nav-link">
+                    <span class="nav-icon">👤</span>
+                </a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <section class="hero">
+                <h1>Community Hub</h1>
+                <p>Connect with fellow developers, participate in tournaments, and showcase your coding skills in our vibrant community</p>
+            </section>
+
+            <!-- Community Stats -->
+            <section class="community-stats">
+                <div class="stat-card" onclick="animateCard(this)">
+                    <div class="stat-number">15,247</div>
+                    <div class="stat-label">Active Members</div>
+                </div>
+                <div class="stat-card" onclick="animateCard(this)">
+                    <div class="stat-number">42</div>
+                    <div class="stat-label">Live Tournaments</div>
+                </div>
+                <div class="stat-card" onclick="animateCard(this)">
+                    <div class="stat-number">2,891</div>
+                    <div class="stat-label">Discussions</div>
+                </div>
+                <div class="stat-card" onclick="animateCard(this)">
+                    <div class="stat-number">$125K</div>
+                    <div class="stat-label">Prize Pool</div>
+                </div>
+            </section>
+
+            <!-- Active Tournaments -->
+            <section class="tournaments-section">
+                <h2 class="section-title">🏆 Active Tournaments</h2>
+                <div class="tournaments-grid">
+                    <div class="tournament-card" onclick="animateTournament(this)">
+                        <div class="tournament-header">⚡</div>
+                        <div class="tournament-content">
+                            <h3 class="tournament-title">JavaScript Speed Coding</h3>
+                            <p class="tournament-description">Test your JavaScript skills in this fast-paced coding challenge. Solve algorithmic problems in record time!</p>
+                            <div class="tournament-meta">
+                                <span class="tournament-prize">$5,000</span>
+                                <span class="tournament-participants">847 participants</span>
+                            </div>
+                            <span class="tournament-status status-live">Live Now</span>
+                        </div>
+                    </div>
+
+                    <div class="tournament-card" onclick="animateTournament(this)">
+                        <div class="tournament-header">🎨</div>
+                        <div class="tournament-content">
+                            <h3 class="tournament-title">CSS Design Challenge</h3>
+                            <p class="tournament-description">Create stunning web designs using only CSS. Show off your creativity and responsive design skills.</p>
+                            <div class="tournament-meta">
+                                <span class="tournament-prize">$3,500</span>
+                                <span class="tournament-participants">523 participants</span>
+                            </div>
+                            <span class="tournament-status status-live">Live Now</span>
+                        </div>
+                    </div>
+
+                    <div class="tournament-card" onclick="animateTournament(this)">
+                        <div class="tournament-header">🐍</div>
+                        <div class="tournament-content">
+                            <h3 class="tournament-title">Python Data Science Battle</h3>
+                            <p class="tournament-description">Analyze datasets and create machine learning models. Perfect for data science enthusiasts!</p>
+                            <div class="tournament-meta">
+                                <span class="tournament-prize">$8,000</span>
+                                <span class="tournament-participants">1,234 participants</span>
+                            </div>
+                            <span class="tournament-status status-upcoming">Starts in 2 days</span>
+                        </div>
+                    </div>
+
+                    <div class="tournament-card" onclick="animateTournament(this)">
+                        <div class="tournament-header">⚛️</div>
+                        <div class="tournament-content">
+                            <h3 class="tournament-title">React Component Showdown</h3>
+                            <p class="tournament-description">Build interactive React components from scratch. Showcase your frontend development expertise.</p>
+                            <div class="tournament-meta">
+                                <span class="tournament-prize">$6,500</span>
+                                <span class="tournament-participants">689 participants</span>
+                            </div>
+                            <span class="tournament-status status-upcoming">Starts tomorrow</span>
+                        </div>
+                    </div>
+
+                    <div class="tournament-card" onclick="animateTournament(this)">
+                        <div class="tournament-header">🔐</div>
+                        <div class="tournament-content">
+                            <h3 class="tournament-title">Cybersecurity CTF</h3>
+                            <p class="tournament-description">Capture the flag! Test your cybersecurity knowledge and ethical hacking skills.</p>
+                            <div class="tournament-meta">
+                                <span class="tournament-prize">$10,000</span>
+                                <span class="tournament-participants">1,456 participants</span>
+                            </div>
+                            <span class="tournament-status status-ended">Ended</span>
+                        </div>
+                    </div>
+
+                    <div class="tournament-card" onclick="animateTournament(this)">
+                        <div class="tournament-header">🌐</div>
+                        <div class="tournament-content">
+                            <h3 class="tournament-title">Full-Stack Web App Race</h3>
+                            <p class="tournament-description">Build a complete web application from frontend to backend in 48 hours. Ultimate coding marathon!</p>
+                            <div class="tournament-meta">
+                                <span class="tournament-prize">$15,000</span>
+                                <span class="tournament-participants">892 participants</span>
+                            </div>
+                            <span class="tournament-status status-upcoming">Starts next week</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Leaderboard -->
+            <section class="leaderboard-section">
+                <h2 class="section-title">🏅 Global Leaderboard</h2>
+                <div class="leaderboard">
+                    <div class="leaderboard-header">
+                        <h3 class="leaderboard-title">Top Performers This Month</h3>
+                    </div>
+                    
+                    <div class="leaderboard-item">
+                        <div class="rank rank-1">1</div>
+                        <div class="player-info">
+                            <div class="player-name">CodeMaster Alex</div>
+                            <div class="player-score">Tournaments Won: 12 • Languages: 8</div>
+                        </div>
+                        <div class="player-points">15,847</div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="rank rank-2">2</div>
+                        <div class="player-info">
+                            <div class="player-name">DevGuru Sarah</div>
+                            <div class="player-score">Tournaments Won: 9 • Languages: 6</div>
+                        </div>
+                        <div class="player-points">14,239</div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="rank rank-3">3</div>
+                        <div class="player-info">
+                            <div class="player-name">TechNinja Mike</div>
+                            <div class="player-score">Tournaments Won: 7 • Languages: 5</div>
+                        </div>
+                        <div class="player-points">12,891</div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="rank rank-other">4</div>
+                        <div class="player-info">
+                            <div class="player-name">ByteQueen Emma</div>
+                            <div class="player-score">Tournaments Won: 6 • Languages: 7</div>
+                        </div>
+                        <div class="player-points">11,456</div>
+                    </div>
+
+                    <div class="leaderboard-item">
+                        <div class="rank rank-other">5</div>
+                        <div class="player-info">
+                            <div class="player-name">ScriptLord David</div>
+                            <div class="player-score">Tournaments Won: 5 • Languages: 4</div>
+                        </div>
+                        <div class="player-points">10,923</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Discussion Topics -->
+            <section class="discussion-section">
+                <h2 class="section-title">💬 Hot Discussions</h2>
+                <div class="discussion-topics">
+                    <div class="topic-card" onclick="animateCard(this)">
+                        <h3 class="topic-title">Best Practices for React Performance</h3>
+                        <p class="topic-preview">What are your go-to techniques for optimizing React applications? Let's discuss memoization, lazy loading, and more...</p>
+                        <div class="topic-meta">
+                            <span>By <span class="topic-author">ReactPro</span></span>
+                            <span>42 replies</span>
+                        </div>
+                    </div>
+
+                    <div class="topic-card" onclick="animateCard(this)">
+                        <h3 class="topic-title">JavaScript vs TypeScript in 2024</h3>
+                        <p class="topic-preview">The eternal debate continues! Share your experiences with both languages and help newcomers decide...</p>
+                        <div class="topic-meta">
+                            <span>By <span class="topic-author">JSExpert</span></span>
+                            <span>89 replies</span>
+                        </div>
+                    </div>
+
+                    <div class="topic-card" onclick="animateCard(this)">
+                        <h3 class="topic-title">CSS Grid vs Flexbox: When to Use What?</h3>
+                        <p class="topic-preview">Still confused about layout techniques? Let's clear up the confusion with practical examples and use cases...</p>
+                        <div class="topic-meta">
+                            <span>By <span class="topic-author">CSSGuru</span></span>
+                            <span>67 replies</span>
+                        </div>
+                    </div>
+
+                    <div class="topic-card" onclick="animateCard(this)">
+                        <h3 class="topic-title">Machine Learning for Web Developers</h3>
+                        <p class="topic-preview">How to integrate ML models into web applications? Discussing TensorFlow.js, APIs, and practical implementations...</p>
+                        <div class="topic-meta">
+                            <span>By <span class="topic-author">MLMaster</span></span>
+                            <span>31 replies</span>
+                        </div>
+                    </div>
+
+                    <div class="topic-card" onclick="animateCard(this)">
+                        <h3 class="topic-title">Career Advice: From Junior to Senior Developer</h3>
+                        <p class="topic-preview">What skills and mindset changes are needed to advance in your programming career? Senior devs share their wisdom...</p>
+                        <div class="topic-meta">
+                            <span>By <span class="topic-author">CareerCoach</span></span>
+                            <span>156 replies</span>
+                        </div>
+                    </div>
+
+                    <div class="topic-card" onclick="animateCard(this)">
+                        <h3 class="topic-title">Open Source Contributions: Getting Started</h3>
+                        <p class="topic-preview">Want to contribute to open source but don't know where to start? Community members share their first experiences...</p>
+                        <div class="topic-meta">
+                            <span>By <span class="topic-author">OpenSourceHero</span></span>
+                            <span>78 replies</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Card animation
+        function animateCard(card) {
+            card.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                card.style.transform = 'translateY(-5px) scale(1.02)';
+            }, 150);
+            setTimeout(() => {
+                card.style.transform = 'translateY(-5px)';
+            }, 300);
+        }
+
+        // Tournament animation
+        function animateTournament(tournament) {
+            tournament.style.transform = 'scale(0.98) rotateY(5deg)';
+            setTimeout(() => {
+                tournament.style.transform = 'scale(1.02) rotateY(-2deg)';
+            }, 200);
+            setTimeout(() => {
+                tournament.style.transform = 'scale(1.02)';
+            }, 400);
+        }
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('.header');
+            if (window.scrollY > 50) {
+                header.style.background = 'rgba(15, 15, 35, 0.98)';
+                header.style.boxShadow = '0 5px 20px rgba(0, 212, 255, 0.1)';
+            } else {
+                header.style.background = 'rgba(15, 15, 35, 0.95)';
+                header.style.boxShadow = 'none';
+            }
+        });
+
+        // Initialize particles when page

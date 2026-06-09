@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Forms and Inputs - SynTech</title>
+  <link rel="stylesheet" href="css/courses.css" />
+  <link rel="manifest" href="manifest.json">
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+    color: #ffffff;
+    min-height: 100vh;
+    padding-bottom: 3rem;
+  }
+  .header {
+    background: rgba(15, 15, 35, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+    padding: 1rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #00d4ff;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 35px;
+    height: 35px;
+    background: linear-gradient(45deg, #00d4ff, #0066cc);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1rem;
+  }
+  .back-link {
+    color: #b0b0b0;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+  }
+  .back-link:hover {
+    color: #00d4ff;
+  }
+  .progress {
+    text-align: center;
+    padding: 1.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #00d4ff;
+  }
+  .lesson-step {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    border-radius: 16px;
+    max-width: 900px;
+    margin: 0 auto 2rem;
+    padding: 2rem;
+  }
+  .lesson-step:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(0, 212, 255, 0.3);
+  }
+  .lesson-step h3 {
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+    color: #00d4ff;
+    font-weight: 700;
+  }
+  .lesson-step p,
+  .lesson-step div {
+    line-height: 1.7;
+    color: #e0e0e0;
+    margin-bottom: 1rem;
+  }
+  .tag-example {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-left: 4px solid #00d4ff;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    font-family: monospace;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 0.95rem;
+  }
+  .hint-box {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    border-radius: 8px;
+    color: #fff3cd;
+  }
+  textarea {
+    width: 100%;
+    height: 180px;
+    font-family: monospace;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    resize: vertical;
+    margin-top: 1rem;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: #00d4ff;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+  }
+  iframe {
+    width: 100%;
+    height: 200px;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 8px;
+    margin-top: 1rem;
+    background: white;
+  }
+  .next-btn {
+    background: linear-gradient(45deg, #00d4ff, #0066cc);
+    color: white;
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 1rem;
+    margin-top: 1.5rem;
+    margin-right: 1rem;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+  }
+  .complete-box {
+    text-align: center;
+    padding: 3rem;
+    background: rgba(76, 175, 80, 0.1);
+    border: 2px solid rgba(76, 175, 80, 0.3);
+    border-radius: 16px;
+    margin: 2rem auto;
+    max-width: 600px;
+  }
+  .complete-box h2 {
+    color: #4CAF50;
+    margin-bottom: 1rem;
+    font-size: 2rem;
+  }
+  .complete-box ul {
+    text-align: left;
+    margin: 1.5rem 0;
+    color: #e0e0e0;
+  }
+  .complete-box li {
+    margin: 0.5rem 0;
+    padding-left: 0.5rem;
+  }
+  #progress-container {
+    display: flex;
+    background-color: #888;
+    margin-bottom: 10px;
+    height: 40px;
+    width: 30%;
+    border-radius: 20px;
+    justify-content: center;
+    align-items: center;
+  }
+  #progress-bar-container {
+    background-color: #eee;
+    width: 70%;
+    height: 10px;
+    border-radius: 5px;
+  }
+  #progress-bar {
+    height: 10px;
+    width: 0%;
+    background-color: #4caf50;
+    border-radius: 5px;
+  }
+  #progress-label {
+    display: flex;
+    font-weight: bold;
+    margin-bottom: 5px;
+    padding: 5px;
+    justify-self: center;
+  }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📝 Forms and Inputs</h1>
+    <nav>
+      <a href="lessons.html">📚 Modules</a>
+      <a href="lesson-player-tags.html">⬅ Previous</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="progress">Step 1 of ...</div>
+    <div id="progress-container">
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+        <div id="progress-label">Progress: 0%</div>
+     </div>
+
+    <div id="lesson-container"></div>
+  </main>
+
+  <script>
+
+    const fileName = window.location.pathname.split('/').pop();
+    const moduleId = fileName.replace("lesson-player-", "").replace(".html", "");
+
+    // Lesson content (10 steps)
+
+const lessons = [
+  {
+    title: "1. What is a Form?",
+    content: "An HTML form is a section of a document that contains interactive elements (like text fields, checkboxes, etc.) that allow users to input data. Forms are the primary method for collecting data from users on the web.",
+    code: "<form action='/submit-form'>\\n  <!-- form controls go here -->\\n</form>"
+  },
+  {
+    title: "2. Basic Form Syntax",
+    content: "Forms use the <form> element as a container. It typically includes various input elements. The 'action' attribute defines where to send the form data.",
+    code: "<form action='/submit'>\\n  <input type='text' name='username'>\\n</form>"
+  },
+  {
+    title: "3. Text Inputs",
+    content: "The <input> tag is used for single-line text input. The 'type' attribute defines the kind of input expected.",
+    code: "<input type='text' name='firstname' placeholder='Enter your name'>"
+  },
+  {
+    title: "4. Quiz: Choose the correct tag for email input",
+    quiz: {
+      question: "Which HTML tag is used to collect an email address?",
+      options: ["<text>", "<email>", "<input type='email'>", "<input type='text'>"],
+      answer: 2
+    }
+  },
+  {
+    title: "5. Submit Button",
+    content: "To send form data, we use a submit button. It can be created using either <input type='submit'> or <button type='submit'>.",
+    code: "<form action='/submit'>\\n  <input type='submit' value='Send'>\\n</form>"
+  },
+  {
+    title: "6. Labels for Inputs",
+    content: "Use <label> tags with the 'for' attribute matching the input's ID to improve accessibility.",
+    code: "<label for='email'>Email:</label>\\n<input id='email' type='email'>"
+  },
+  {
+    title: "7. Quiz: What does type='password' do?",
+    quiz: {
+      question: "What is the purpose of <input type='password'>?",
+      options: ["Makes input uppercase", "Hides typed characters", "Encrypts data", "Adds CAPTCHA"],
+      answer: 1
+    }
+  },
+  {
+    title: "8. Dropdowns and Checkboxes",
+    content: "Forms can include checkboxes and dropdowns to allow multiple or single choices.",
+    code: "<input type='checkbox' name='agree'> I agree\\n<select name='country'>\\n  <option>USA</option>\\n  <option>UK</option>\\n</select>"
+  },
+  {
+    title: "9. Drag and Drop: Match input types",
+    dragdrop: {
+      pairs: {
+        "text": "Single-line text input",
+        "email": "Accepts email addresses",
+        "submit": "Sends form data"
+      }
+    }
+  },
+  {
+    title: "10. Summary",
+    content: "You've learned how to build forms with inputs, labels, buttons, and accessible elements. Forms are critical for interaction on the web. Well done!"
+  }
+];
+
+const container = document.getElementById("lesson-container");
+const progressText = document.querySelector(".progress");
+let stepIndex = 0;
+
+function showStep(index) {
+  container.innerHTML = "";
+  const step = lessons[index];
+  const div = document.createElement("div");
+  div.className = "lesson-step";
+
+  const title = document.createElement("h3");
+  title.innerText = step.title;
+  div.appendChild(title);
+
+  if (step.content) {
+    const p = document.createElement("p");
+    p.innerText = step.content;
+    div.appendChild(p);
+  }
+
+  if (step.code) {
+    const codeBox = document.createElement("div");
+    codeBox.className = "tag-example";
+    codeBox.innerText = step.code;
+    div.appendChild(codeBox);
+
+    const editor = document.createElement("textarea");
+    editor.value = step.code;
+    div.appendChild(editor);
+
+    const preview = document.createElement("iframe");
+    editor.oninput = () => {
+      preview.srcdoc = editor.value;
+    };
+    preview.srcdoc = editor.value;
+    div.appendChild(preview);
+  }
+
+  if (step.quiz) {
+    const q = document.createElement("p");
+    q.innerText = step.quiz.question;
+    div.appendChild(q);
+
+    step.quiz.options.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.innerText = opt;
+      btn.className = "next-btn";
+      btn.onclick = () => {
+        if (i === step.quiz.answer) {
+          showNext();
+        } else {
+          alert("❌ Try again!");
+        }
+      };
+      div.appendChild(btn);
+    });
+  }
+
+  if (step.dragdrop) {
+    const dragItems = Object.keys(step.dragdrop.pairs);
+    const targets = Object.values(step.dragdrop.pairs);
+    const dragBox = document.createElement("div");
+    dragBox.className = "drag-box";
+
+    const dragArea = document.createElement("div");
+    dragArea.innerHTML = "<h4>Draggables:</h4>";
+    dragItems.forEach(text => {
+      const item = document.createElement("div");
+      item.innerText = text;
+      item.draggable = true;
+      item.className = "draggable";
+      item.ondragstart = e => e.dataTransfer.setData("text/plain", text);
+      dragArea.appendChild(item);
+    });
+
+    const dropArea = document.createElement("div");
+    dropArea.innerHTML = "<h4>Targets:</h4>";
+    targets.forEach(target => {
+      const box = document.createElement("div");
+      box.className = "drop-target";
+      box.innerText = target;
+      box.ondragover = e => e.preventDefault();
+      box.ondrop = e => {
+        const dragged = e.dataTransfer.getData("text/plain");
+        if (step.dragdrop.pairs[dragged] === target) {
+          box.innerText = `✅ ${dragged}`;
+          box.style.backgroundColor = "#4CAF50";
+        } else {
+          alert("❌ Incorrect match.");
+        }
+      };
+      dropArea.appendChild(box);
+    });
+
+    dragBox.appendChild(dragArea);
+    dragBox.appendChild(dropArea);
+    div.appendChild(dragBox);
+
+    const nextBtn = document.createElement("button");
+    nextBtn.innerText = "Next";
+    nextBtn.className = "next-btn";
+    nextBtn.onclick = showNext;
+    div.appendChild(nextBtn);
+  }
+
+  if (!step.quiz && !step.dragdrop) {
+    const nextBtn = document.createElement("button");
+    nextBtn.innerText = "Next";
+    nextBtn.className = "next-btn";
+    nextBtn.onclick = showNext;
+    div.appendChild(nextBtn);
+  }
+
+  container.appendChild(div);
+  progressText.innerText = `Step ${index + 1} of ${lessons.length}`;
+  updateProgressBar();
+}
+
+function showNext() {
+  stepIndex++;
+  if (stepIndex < lessons.length) {
+    showStep(stepIndex);
+  } else {
+    container.innerHTML = `
+      <div class="complete-box">
+        <h2>🎉 Great job!</h2>
+        <p>You completed Forms and Inputs!</p>
+        <div style="margin-top: 1rem;">
+          <a href="lesson-player-tags.html" class="next-btn">⬅ Previous Module</a>
+          <a href="lessons.html" class="next-btn">📚 Back to Modules</a>
+        </div>
+      </div>
+    `;
+    document.getElementById("progress-bar").style.width = `100%`;
+    document.getElementById("progress-label").innerText = `100%`;
+    progressText.innerText = "Complete";
+  }
+}
+
+function updateProgressBar() {
+  const percent = Math.round((stepIndex) / lessons.length * 100);
+  document.getElementById("progress-bar").style.width = `${percent}%`;
+  document.getElementById("progress-label").innerText = `${percent}%`;
+}
+
+function restartLesson() {
+  stepIndex = 0;
+  showStep(stepIndex);
+  updateProgressBar();
+}
+
+showStep(stepIndex);
+
+  </script>
+
+</body>
+</html>

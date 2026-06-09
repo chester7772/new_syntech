@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CSS Introduction - SynTech</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 1rem;
+    }
+    header {
+      background: #3f51b5;
+      color: white;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+    }
+    header nav a {
+      color: white;
+      margin-right: 15px;
+      text-decoration: none;
+    }
+    .lesson-step {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      border: 1px solid #ccc;
+    }
+    .quiz-options button, .next-btn {
+      margin-top: 1rem;
+      display: inline-block;
+      background-color: #3f51b5;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .quiz-options button:hover {
+      background-color: #32409a;
+    }
+    .progress {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    #progress-bar-container {
+      background: #eee;
+      border-radius: 20px;
+      overflow: hidden;
+      height: 15px;
+      margin-bottom: 1rem;
+    }
+    #progress-bar {
+      height: 100%;
+      background: #3f51b5;
+      width: 0%;
+      transition: 0.3s;
+    }
+    .match-pair {
+      display: flex;
+      flex-direction: column;
+      margin: 1rem 0;
+    }
+    .match-pair input {
+      margin-left: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎨 Introduction to CSS</h1>
+  <nav>
+    <a href="lessons.html">📚 Modules</a>
+    <a href="lesson-player-selectors.html">⬅ Previous</a>
+  </nav>
+</header>
+
+<main>
+  <div class="progress">Step 1 of ...</div>
+  <div id="progress-bar-container">
+    <div id="progress-bar"></div>
+  </div>
+  <div id="progress-label">0%</div>
+  <div id="lesson-container"></div>
+</main>
+
+<script>
+  const fileName = window.location.pathname.split('/').pop();
+  const moduleId = fileName.replace("lesson-player-", "").replace(".html", "");
+
+  const lessons = [
+    {
+      title: "1. What is CSS?",
+      content: "CSS (Cascading Style Sheets) is used to style and layout web pages. It controls colors, fonts, spacing, positioning, and responsiveness."
+    },
+    {
+      title: "2. CSS Syntax",
+      content: "A CSS rule consists of a selector and a declaration block. Example: <code>p { color: red; }</code>"
+    },
+    {
+      title: "3. Ways to Apply CSS",
+      content: "CSS can be applied inline (within an element), internally (inside a &lt;style&gt; tag), or externally (via a .css file)."
+    },
+    {
+      title: "4. Quiz: Best practice for CSS?",
+      quiz: {
+        question: "Which CSS method is best for large websites?",
+        options: ["Inline", "Internal", "External", "None"],
+        answer: 2
+      }
+    },
+    {
+      title: "5. Match the Use Case",
+      mixmatch: {
+        labels: ["Inline", "Internal", "External"],
+        descriptions: [
+          "Best for quick styling within an HTML tag",
+          "Ideal for one-page style definitions",
+          "Used for reusability across multiple pages"
+        ]
+      }
+    },
+    {
+      title: "6. Summary",
+      content: "You've learned what CSS is, how it works, and different ways to apply it. Up next: CSS Selectors!"
+    }
+  ];
+
+  const container = document.getElementById("lesson-container");
+  const progressText = document.querySelector(".progress");
+  const progressBar = document.getElementById("progress-bar");
+  const progressLabel = document.getElementById("progress-label");
+
+  const savedData = JSON.parse(localStorage.getItem(`lesson-${moduleId}`));
+  let stepIndex = (savedData?.savedStep || 1) - 1;
+
+  function showStep(index) {
+    container.innerHTML = "";
+    const step = lessons[index];
+    const div = document.createElement("div");
+    div.className = "lesson-step";
+
+    const title = document.createElement("h2");
+    title.innerText = step.title;
+    div.appendChild(title);
+
+    if (step.content) {
+      const para = document.createElement("p");
+      para.innerHTML = step.content;
+      div.appendChild(para);
+    }
+
+    if (step.quiz) {
+      const q = document.createElement("p");
+      q.innerText = step.quiz.question;
+      div.appendChild(q);
+
+      const optionsDiv = document.createElement("div");
+      optionsDiv.className = "quiz-options";
+
+      step.quiz.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = () => {
+          if (i === step.quiz.answer) {
+            showNext();
+          } else {
+            alert("❌ Try again!");
+          }
+        };
+        optionsDiv.appendChild(btn);
+      });
+      div.appendChild(optionsDiv);
+    }
+
+    if (step.mixmatch) {
+      const form = document.createElement("form");
+      form.className = "match-form";
+
+      step.mixmatch.descriptions.forEach((desc, i) => {
+        const pairDiv = document.createElement("div");
+        pairDiv.className = "match-pair";
+        pairDiv.innerHTML = `<label>${desc} <input placeholder="Match with a term..."></label>`;
+        form.appendChild(pairDiv);
+      });
+
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "next-btn";
+      checkBtn.innerText = "Check & Continue";
+      checkBtn.onclick = () => showNext();
+      form.appendChild(checkBtn);
+      div.appendChild(form);
+    }
+
+    if (!step.quiz && !step.mixmatch) {
+      const nextBtn = document.createElement("button");
+      nextBtn.innerText = "Next";
+      nextBtn.className = "next-btn";
+      nextBtn.onclick = showNext;
+      div.appendChild(nextBtn);
+    }
+
+    if (stepIndex > 0) {
+      const backBtn = document.createElement("button");
+      backBtn.innerText = "Back";
+      backBtn.className = "next-btn";
+      backBtn.onclick = () => {
+        stepIndex--;
+        showStep(stepIndex);
+        updateProgressBar();
+      };
+      div.appendChild(backBtn);
+    }
+
+    container.appendChild(div);
+    progressText.innerText = `Step ${index + 1} of ${lessons.length}`;
+  }
+
+  function updateProgressBar() {
+    const percent = Math.round((stepIndex + 1) / lessons.length * 100);
+    progressBar.style.width = `${percent}%`;
+    progressLabel.innerText = `${percent}%`;
+  }
+
+  function restartLesson() {
+    stepIndex = 0;
+    localStorage.setItem(`lesson-${moduleId}`, JSON.stringify({
+      id: moduleId,
+      savedStep: 1,
+      progress: 0
+    }));
+    showStep(stepIndex);
+    updateProgressBar();
+  }
+
+  function showNext() {
+    stepIndex++;
+    if (stepIndex < lessons.length) {
+      showStep(stepIndex);
+      updateProgressBar();
+      localStorage.setItem(`lesson-${moduleId}`, JSON.stringify({
+        id: moduleId,
+        savedStep: stepIndex + 1,
+        progress: Math.round((stepIndex + 1) / lessons.length * 100)
+      }));
+    } else {
+      container.innerHTML = `
+        <div class="complete-box">
+          <h2>🎉 Great job!</h2>
+          <p>You completed the Introduction to CSS module.</p>
+          <div style="margin-top: 1rem;">
+            <a href="lesson-player-selectors.html" class="next-btn">⬅ Previous Module</a>
+            <a href="lessons.html" class="next-btn">📚 Back to Modules</a>
+            <button onclick="restartLesson()" class="next-btn">🔄 Restart Lesson</button>
+          </div>
+        </div>
+      `;
+      progressText.innerText = "Complete";
+      progressBar.style.width = "100%";
+      progressLabel.innerText = "100%";
+    }
+  }
+
+  showStep(stepIndex);
+  updateProgressBar();
+</script>
+</body>
+</html>

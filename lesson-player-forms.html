@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Forms and Inputs - SynTech</title>
+  <link rel="stylesheet" href="css/courses.css" />
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .lesson-step {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      border: 1px solid #ccc;
+    }
+    .quiz-options button, .next-btn {
+      margin-top: 1rem;
+      display: block;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .quiz-options button:hover {
+      background-color: #45a049;
+    }
+    .progress {
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+    .drag-box {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .draggable {
+      padding: 0.5rem;
+      background: #eee;
+      border: 1px dashed #aaa;
+      cursor: grab;
+    }
+    .drop-target {
+      border: 2px dashed #888;
+      padding: 1rem;
+      min-height: 2rem;
+      width: 200px;
+    }
+    a.next-btn {
+      background-color: #4CAF50;
+      color: white;
+      text-decoration: none;
+      padding: 0.6rem 1rem;
+      margin: 0 5px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📝 Forms and Inputs</h1>
+    <nav>
+      <a href="lessons.html">📚 Modules</a>
+      <a href="lesson-player-tags.html">⬅ Previous</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="progress">Step 1 of ...</div>
+    <div id="lesson-container"></div>
+  </main>
+
+  <script>
+    // Lesson content (10 steps)
+    const lessons = [
+      { title: "1. What is a Form?",
+        content: "A form is a section of a document that contains interactive controls (like text fields and checkboxes) used to collect user input. Forms are essential for tasks like signing up, logging in, and submitting information to a server." },
+
+      { title: "2. The <form> Tag",
+        content: "The <form> element is a container for input elements. Example:\n<form action='/submit'> ... </form>" },
+
+      { title: "3. The Input Element",
+        content: "The <input> tag is used for various types of input fields like text, password, email, etc. You can specify the type with the 'type' attribute, e.g., <input type='text'>" },
+
+      { title: "4. Quiz: Choose the correct tag for a text input field.",
+        quiz: {
+          question: "Which HTML tag creates a text input field?",
+          options: ["<input>", "<form>", "<button>", "<label>"],
+          answer: 0
+        }
+      },
+
+      { title: "5. Input Types",
+        content: "Input fields can have different types: text, password, checkbox, radio, date, file, and more. Example: <input type='email'>" },
+
+      { title: "6. Submit Buttons",
+        content: "To submit a form, use <button type='submit'> or <input type='submit'>. It triggers the form’s 'action' URL when clicked." },
+
+      { title: "7. Quiz: What does <input type='password'> do?",
+        quiz: {
+          question: "What is the purpose of <input type='password'>?",
+          options: [
+            "To submit the form",
+            "To hide typed characters",
+            "To reset the form",
+            "To label a field"
+          ],
+          answer: 1
+        }
+      },
+
+      { title: "8. Labels and Accessibility",
+        content: "Use <label for='id'> to improve accessibility. It lets screen readers understand which label goes with which input." },
+
+      { title: "9. Drag & Drop: Match input types",
+        content: "Drag each type to its correct purpose below.",
+        dragdrop: {
+          pairs: {
+            "password": "Hide typed characters",
+            "checkbox": "Multiple selections",
+            "text": "Plain text input"
+          }
+        }
+      },
+
+      { title: "10. Summary",
+        content: "Great work! Forms are key to interaction on the web. You learned about the <form> tag, input types, buttons, labels, and accessibility." }
+    ];
+
+    const container = document.getElementById("lesson-container");
+    const progressText = document.querySelector(".progress");
+    let stepIndex = 0;
+
+    function showStep(index) {
+      container.innerHTML = "";
+      const step = lessons[index];
+      const div = document.createElement("div");
+      div.className = "lesson-step";
+
+      const title = document.createElement("h2");
+      title.innerText = step.title;
+      div.appendChild(title);
+
+      if (step.content) {
+        const para = document.createElement("p");
+        para.innerText = step.content;
+        div.appendChild(para);
+      }
+
+      if (step.quiz) {
+        const q = document.createElement("p");
+        q.innerText = step.quiz.question;
+        div.appendChild(q);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "quiz-options";
+
+        step.quiz.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.innerText = opt;
+          btn.onclick = () => {
+            if (i === step.quiz.answer) {
+              showNext();
+            } else {
+              alert("❌ Try again!");
+            }
+          };
+          optionsDiv.appendChild(btn);
+        });
+
+        div.appendChild(optionsDiv);
+      }
+
+      if (step.dragdrop) {
+        const dragItems = Object.keys(step.dragdrop.pairs);
+        const targets = Object.values(step.dragdrop.pairs);
+        const dragBox = document.createElement("div");
+        dragBox.className = "drag-box";
+
+        // Create drag items
+        const dragArea = document.createElement("div");
+        dragArea.innerHTML = "<h4>Drag Items:</h4>";
+        dragItems.forEach(text => {
+          const item = document.createElement("div");
+          item.innerText = text;
+          item.draggable = true;
+          item.className = "draggable";
+          item.ondragstart = e => e.dataTransfer.setData("text/plain", text);
+          dragArea.appendChild(item);
+        });
+
+        // Create drop targets
+        const dropArea = document.createElement("div");
+        dropArea.innerHTML = "<h4>Drop Targets:</h4>";
+        targets.forEach(target => {
+          const box = document.createElement("div");
+          box.className = "drop-target";
+          box.innerText = target;
+          box.ondragover = e => e.preventDefault();
+          box.ondrop = e => {
+            const dragged = e.dataTransfer.getData("text/plain");
+            if (step.dragdrop.pairs[dragged] === target) {
+              box.innerText = `✅ ${dragged}`;
+              box.style.backgroundColor = "#c8f7c5";
+            } else {
+              alert("❌ Incorrect match.");
+            }
+          };
+          dropArea.appendChild(box);
+        });
+
+        dragBox.appendChild(dragArea);
+        dragBox.appendChild(dropArea);
+        div.appendChild(dragBox);
+
+        const nextBtn = document.createElement("button");
+        nextBtn.innerText = "Next";
+        nextBtn.className = "next-btn";
+        nextBtn.onclick = showNext;
+        div.appendChild(nextBtn);
+      }
+
+      if (!step.quiz && !step.dragdrop) {
+        const nextBtn = document.createElement("button");
+        nextBtn.innerText = "Next";
+        nextBtn.className = "next-btn";
+        nextBtn.onclick = showNext;
+        div.appendChild(nextBtn);
+      }
+
+      container.appendChild(div);
+      progressText.innerText = `Step ${index + 1} of ${lessons.length}`;
+    }
+
+    function showNext() {
+      stepIndex++;
+      if (stepIndex < lessons.length) {
+        showStep(stepIndex);
+      } else {
+        container.innerHTML = `
+          <div class="complete-box">
+            <h2>🎉 Great job!</h2>
+            <p>You completed Forms and Inputs!</p>
+            <div style="margin-top: 1rem;">
+              <a href="lesson-player-tags.html" class="next-btn">⬅ Previous Module</a>
+              <a href="lessons.html" class="next-btn">📚 Back to Modules</a>
+            </div>
+          </div>
+        `;
+        progressText.innerText = "Complete";
+      }
+    }
+
+    showStep(stepIndex);
+  </script>
+
+</body>
+</html>

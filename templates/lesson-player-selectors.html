@@ -1,0 +1,227 @@
+<!-- lesson-player-selectors.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CSS Selectors & Specificity - SynTech</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body { font-family: Arial, sans-serif; padding: 1rem; }
+    header { background: #2196F3; color: white; padding: 1rem; border-radius: 10px; margin-bottom: 2rem; }
+    header nav a { color: white; margin-right: 15px; text-decoration: none; }
+
+    .lesson-step {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      border: 1px solid #ccc;
+    }
+    .quiz-options button, .next-btn {
+      margin-top: 1rem;
+      display: inline-block;
+      background-color: #2196F3;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .quiz-options button:hover { background-color: #1976D2; }
+
+    .progress { font-weight: bold; margin-bottom: 0.5rem; }
+    #progress-bar-container { background: #eee; border-radius: 20px; overflow: hidden; height: 15px; margin-bottom: 1rem; }
+    #progress-bar { height: 100%; background: #2196F3; width: 0%; transition: 0.3s; }
+    #progress-label { font-weight: bold; }
+
+    .match-pair { margin: 1rem 0; }
+    .match-pair input { margin-left: 0.5rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎯 CSS Selectors & Specificity</h1>
+    <nav>
+      <a href="lessons.html">📚 Modules</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="progress">Step 1 of ...</div>
+    <div id="progress-bar-container">
+      <div id="progress-bar"></div>
+    </div>
+    <div id="progress-label">0%</div>
+    <div id="lesson-container"></div>
+  </main>
+
+  <script>
+    const fileName = window.location.pathname.split('/').pop();
+    const moduleId = fileName.replace("lesson-player-", "").replace(".html", "");
+
+    const lessons = [
+      { title: "1. What Are CSS Selectors?", content: "Selectors define *which* HTML elements to style. Example:<br><code>p { color: blue; }</code>" },
+      { title: "2. Universal Selector", content: "<code>* { margin: 0; padding: 0; }</code> — Targets all elements." },
+      { title: "3. Element Selector", content: "<code>h1 { font-size: 2rem; }</code> — Targets specific tags." },
+      { title: "4. Class Selector", content: `HTML: <code>&lt;p class="highlight"&gt;</code><br>CSS: <code>.highlight { background: yellow; }</code>` },
+      { title: "5. ID Selector", content: `HTML: <code>&lt;p id="main"&gt;</code><br>CSS: <code>#main { color: red; }</code>` },
+      { title: "6. Grouping Selectors", content: `<code>h1, h2, h3 { font-family: sans-serif; }</code>` },
+      { title: "7. Descendant Selectors", content: `<code>article p { color: gray; }</code> — Targets <code>p</code> inside <code>article</code>` },
+
+      { title: "8. Quiz: Selector for class 'box'", quiz: {
+        question: "Which selector targets all <div> with class 'box'?",
+        options: ["div#box", ".box", "div.box", "#box div"],
+        answer: 2
+      }},
+      { title: "9. Specificity Order", content: "Specificity decides which rule wins.<br>ID > Class > Element" },
+      { title: "10. Quiz: Which wins?", quiz: {
+        question: "What will apply?<br><code>h1 { color: red; }<br>#title { color: blue; }</code>",
+        options: ["Red", "Blue", "Both", "None"],
+        answer: 1
+      }},
+      { title: "11. Match the Selector Type", mixmatch: {
+        labels: ["#header", ".card", "p", "*"],
+        descriptions: ["ID selector", "Class selector", "Element selector", "Universal selector"]
+      }},
+      { title: "12. Summary", content: "You've mastered selectors and how specificity works. Great job!" }
+    ];
+
+    const container = document.getElementById("lesson-container");
+    const progressText = document.querySelector(".progress");
+    const progressBar = document.getElementById("progress-bar");
+    const progressLabel = document.getElementById("progress-label");
+
+    const savedData = JSON.parse(localStorage.getItem(`lesson-${moduleId}`));
+    let stepIndex = (savedData?.savedStep || 1) - 1;
+
+    function showStep(index) {
+      container.innerHTML = "";
+      const step = lessons[index];
+      const div = document.createElement("div");
+      div.className = "lesson-step";
+
+      const title = document.createElement("h2");
+      title.innerText = step.title;
+      div.appendChild(title);
+
+      if (step.content) {
+        const para = document.createElement("p");
+        para.innerHTML = step.content;
+        div.appendChild(para);
+      }
+
+      if (step.quiz) {
+        const q = document.createElement("p");
+        q.innerHTML = step.quiz.question;
+        div.appendChild(q);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "quiz-options";
+
+        step.quiz.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.innerText = opt;
+          btn.onclick = () => {
+            if (i === step.quiz.answer) showNext();
+            else alert("❌ Try again!");
+          };
+          optionsDiv.appendChild(btn);
+        });
+        div.appendChild(optionsDiv);
+      }
+
+      if (step.mixmatch) {
+        const form = document.createElement("form");
+        form.className = "match-form";
+
+        step.mixmatch.descriptions.forEach((desc, i) => {
+          const pairDiv = document.createElement("div");
+          pairDiv.className = "match-pair";
+          pairDiv.innerHTML = `<label>${desc} <input placeholder="Match with a tag..."></label>`;
+          form.appendChild(pairDiv);
+        });
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "next-btn";
+        checkBtn.innerText = "Check & Continue";
+        checkBtn.onclick = () => showNext();
+        form.appendChild(checkBtn);
+        div.appendChild(form);
+      }
+
+      if (!step.quiz && !step.mixmatch) {
+        const nextBtn = document.createElement("button");
+        nextBtn.innerText = "Next";
+        nextBtn.className = "next-btn";
+        nextBtn.onclick = showNext;
+        div.appendChild(nextBtn);
+      }
+
+      if (stepIndex > 0) {
+        const backBtn = document.createElement("button");
+        backBtn.innerText = "Back";
+        backBtn.className = "next-btn";
+        backBtn.onclick = () => {
+          stepIndex--;
+          showStep(stepIndex);
+          updateProgressBar();
+        };
+        div.appendChild(backBtn);
+      }
+
+      container.appendChild(div);
+      progressText.innerText = `Step ${index + 1} of ${lessons.length}`;
+    }
+
+    function updateProgressBar() {
+      const percent = Math.round((stepIndex + 1) / lessons.length * 100);
+      progressBar.style.width = `${percent}%`;
+      progressLabel.innerText = `${percent}%`;
+    }
+
+    function restartLesson() {
+      stepIndex = 0;
+      localStorage.setItem(`lesson-${moduleId}`, JSON.stringify({
+        id: moduleId,
+        savedStep: 1,
+        progress: 0
+      }));
+      showStep(stepIndex);
+      updateProgressBar();
+    }
+
+    function showNext() {
+      stepIndex++;
+      if (stepIndex < lessons.length) {
+        showStep(stepIndex);
+        updateProgressBar();
+        localStorage.setItem(`lesson-${moduleId}`, JSON.stringify({
+          id: moduleId,
+          savedStep: stepIndex + 1,
+          progress: Math.round((stepIndex + 1) / lessons.length * 100)
+        }));
+      } else {
+        container.innerHTML = `
+          <div class="complete-box">
+            <h2>🎉 You Completed the Lesson!</h2>
+            <p>Great job on finishing CSS Selectors & Specificity.</p>
+            <div style="margin-top: 1rem;">
+              <a href="lessons.html" class="next-btn">📚 Back to Modules</a>
+              <button onclick="restartLesson()" class="next-btn">🔄 Restart Lesson</button>
+            </div>
+          </div>
+        `;
+        progressText.innerText = "Complete";
+        progressBar.style.width = "100%";
+        progressLabel.innerText = "100%";
+      }
+    }
+
+    showStep(stepIndex);
+    updateProgressBar();
+  </script>
+</body>
+</html>

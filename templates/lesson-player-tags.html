@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HTML Tags - SynTech</title>
+  <link rel="stylesheet" href="css/courses.css" />
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      background-color: #f4f4f8;
+      font-family: sans-serif;
+      padding-bottom: 3rem;
+    }
+    header {
+      background-color: #1e1d2b;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    header a {
+      color: #ccc;
+      text-decoration: none;
+      margin: 0 10px;
+    }
+    .progress {
+      margin: 1rem;
+      font-weight: bold;
+      text-align: center;
+    }
+    .lesson-step {
+      background: white;
+      max-width: 800px;
+      margin: auto;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .quiz-options button,
+    .next-btn {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.6rem 1rem;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .quiz-options button:hover,
+    .next-btn:hover {
+      background-color: #3e8e41;
+    }
+    .quiz-options button {
+      display: block;
+      width: 100%;
+      margin: 0.5rem 0;
+      background-color: #eee;
+      color: black;
+    }
+    textarea {
+      width: 100%;
+      height: 150px;
+      font-family: monospace;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    iframe {
+      width: 100%;
+      height: 200px;
+      border: 1px solid #ccc;
+      margin-top: 1rem;
+    }
+    .complete-box {
+      text-align: center;
+      padding: 2rem;
+      background: #eaffea;
+      border: 2px solid #4CAF50;
+      border-radius: 10px;
+      margin: 2rem auto;
+      max-width: 500px;
+    }
+    #progress-container{
+      display: flex;
+      background-color: #888;
+      margin-bottom: 10px;
+      height: 40px;
+      width: 30%;
+      border-radius: 20px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #progress-bar-container{
+      background-color: #eee;
+      width: 70%;
+      height: 10px;
+      border-radius: 5px;
+      margin-bottom: 5=x;
+    }
+
+    #progress-bar{
+      height: 10px;
+      width: 0%;
+      background-color: #4caf50;
+      border-radius: 5px;
+    }
+
+    #progress-label{
+      display: flex;
+      font-weight: bold;
+      margin-bottom: 5px;
+      padding: 5px;
+      justify-self: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h2>📘 Module 2: HTML Tags</h2>
+    <p><a href="lessons.html">← Back to Modules</a></p>
+    <div id="progress-container">
+      <div id="progress-bar-container">
+        <div id="progress-bar"></div>
+      </div>
+      <div id="progress-label">Progress: 0%</div>
+    </div>
+
+  </header>
+
+  <main>
+    <div class="progress">Step 1 of ...</div>
+    
+    <div id="lesson-container"></div>
+  </main>
+
+  <script>
+    const fileName = window.location.pathname.split('/').pop();
+    const moduleId = fileName.replace("lesson-player-", "").replace(".html", "");
+
+    const lessons = [
+      {
+        title: "What Are HTML Tags?",
+        content: `
+          HTML tags are the building blocks of a webpage. They tell the browser how to display content.<br><br>
+          A basic tag looks like this: <code>&lt;tagname&gt;content&lt;/tagname&gt;</code><br>
+          Example: <code>&lt;p&gt;This is a paragraph&lt;/p&gt;</code><br><br>
+          Tags usually come in pairs, with an opening and a closing tag. Some common tags include:<br>
+          • <code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code> – headings<br>
+          • <code>&lt;p&gt;</code> – paragraph<br>
+          • <code>&lt;strong&gt;</code> – bold text<br>
+          • <code>&lt;em&gt;</code> – italic text<br>
+        `
+      },
+      {
+        title: "Try It: Write Basic HTML Tags",
+        content: `Write some content using different tags. Try using <code>&lt;h1&gt;</code>, <code>&lt;p&gt;</code>, and <code>&lt;strong&gt;</code>.`,
+        editor: true
+      },
+      {
+        title: "Understanding Structural Tags",
+        content: `
+          Structural tags are used to group and layout sections of your page:<br><br>
+          • <code>&lt;div&gt;</code> – generic container<br>
+          • <code>&lt;section&gt;</code> – semantic container for grouped content<br>
+          • <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;main&gt;</code> – semantic structure tags<br><br>
+          These help organize your webpage for both users and search engines.
+        `
+      },
+      {
+        title: "Quiz: Which of these tags creates bold text?",
+        quiz: {
+          question: "Which tag makes text bold?",
+          options: [
+            "&lt;em&gt;",
+            "&lt;strong&gt;",
+            "&lt;p&gt;",
+            "&lt;italic&gt;"
+          ],
+          answer: 1
+        }
+      },
+      {
+        title: "🎉 Module Complete!",
+        content: `You've completed Module 2: HTML Tags. You're now familiar with how to structure content using different tags!`
+      }
+    ];
+
+    const container = document.getElementById("lesson-container");
+    const progressText = document.querySelector(".progress");
+    let stepIndex = 0;
+
+    function showStep(index) {
+      container.innerHTML = "";
+      const step = lessons[index];
+      const div = document.createElement("div");
+      div.className = "lesson-step";
+
+      const title = document.createElement("h3");
+      title.innerHTML = step.title;
+      div.appendChild(title);
+
+      if (step.content) {
+        const para = document.createElement("p");
+        para.innerHTML = step.content;
+        div.appendChild(para);
+      }
+
+      if (step.editor) {
+        const textarea = document.createElement("textarea");
+        textarea.placeholder = "<h1>My Title</h1>\n<p>This is a paragraph.</p>";
+        const runBtn = document.createElement("button");
+        runBtn.innerText = "▶ Run Code";
+        runBtn.className = "next-btn";
+        const output = document.createElement("iframe");
+
+        runBtn.onclick = () => {
+          const doc = output.contentWindow.document;
+          doc.open();
+          doc.write(textarea.value);
+          doc.close();
+        };
+
+        div.appendChild(textarea);
+        div.appendChild(runBtn);
+        div.appendChild(output);
+      }
+
+      if (step.quiz) {
+        const q = document.createElement("p");
+        q.innerText = step.quiz.question;
+        div.appendChild(q);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "quiz-options";
+
+        step.quiz.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.innerHTML = opt;
+          btn.onclick = () => {
+            if (i === step.quiz.answer) {
+              showNext();
+            } else {
+              alert("❌ Incorrect. Try again.");
+            }
+          };
+          optionsDiv.appendChild(btn);
+        });
+
+        div.appendChild(optionsDiv);
+      }
+
+      if (!step.quiz) {
+        const nextBtn = document.createElement("button");
+        nextBtn.innerText = "Next";
+        nextBtn.className = "next-btn";
+        nextBtn.onclick = showNext;
+        div.appendChild(nextBtn);
+      }
+
+      container.appendChild(div);
+      progressText.innerText = `Step ${index + 1} of ${lessons.length}`;
+    }
+
+    totalSteps = lessons.length
+
+    function updateProgressBar() {
+      const percent= Math.round((stepIndex) / totalSteps * 100 );
+      document.getElementById("progress-bar").style.width = `${percent} %`;
+      document.getElementById("progress-label").innerText = ` ${percent} %`;
+    }
+
+
+
+    function showNext() {
+      stepIndex++;
+      if (stepIndex < lessons.length) {
+        showStep(stepIndex);
+        updateProgressBar();
+        localStorage.setItem(`lesson-${moduleId}`, JSON.stringify({
+          id: moduleId,
+          savedStep: stepIndex + 1,
+          progress: Math.round((stepIndex + 1) / lessons.length * 100)
+        }))
+      } else {
+        container.innerHTML = `
+        <div class="complete-box">
+            <h2>✅ Great job!</h2>
+            <p>You finished HTML Tags!</p>
+            <div style="margin-top: 1rem;">
+            <a href="lesson-player-intro.html" class="next-btn">⬅ Previous Module</a>
+            <button <button onclick="markLessonComplete('HTML', 'Module 1', 'Tags')">Finish Lesson</button>
+href="lesson-player-forms.html" class="next-btn">➡ Next Module</button>
+            <button onclick="restartLesson()" class="next-btn">🔄 Restart Lesson</button>
+            </div>
+            <p style="margin-top: 1rem;"><a href="lessons.html">📚 Back to Modules</a></p>
+        </div>
+        `;
+
+        progressText.innerText = "Complete";
+      }
+    }
+
+    function markLessonComplete(course, module, lesson) {
+    fetch("/update-progress", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        course: course,
+        module: module,
+        lesson: lesson,
+        status: "complete"
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      console.log("✅ Progress updated:", data);
+      alert("Lesson marked as complete!");
+      // Optionally redirect to next lesson here
+    })
+    .catch(err => {
+      console.error("❌ Error updating progress", err);
+      alert("Error saving your progress.");
+    });
+  }
+
+
+    showStep(stepIndex);
+  </script>
+</body>
+</html>

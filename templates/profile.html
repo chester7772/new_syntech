@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Syntech</title>
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: all 0.5s ease;
+        }
+
+        /* Light mode styles */
+        body.light-mode {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 50%, #dee2e6 100%);
+            color: #212529;
+        }
+
+        body.light-mode .particle {
+            background: #007bff;
+        }
+
+        body.light-mode .header {
+            background: rgba(248, 249, 250, 0.95);
+            border-bottom: 1px solid rgba(0, 123, 255, 0.2);
+        }
+
+        body.light-mode .logo {
+            color: #007bff;
+        }
+
+        body.light-mode .nav-link {
+            color: #212529;
+        }
+
+        body.light-mode .nav-link:hover {
+            background: rgba(0, 123, 255, 0.1);
+            color: #007bff;
+        }
+
+        body.light-mode .nav-link.active {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+        }
+
+        body.light-mode .profile-header {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 123, 255, 0.2);
+            color: #212529;
+        }
+
+        body.light-mode .profile-header:hover {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(0, 123, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 123, 255, 0.2);
+        }
+
+        body.light-mode .profile-info h1 {
+            background: linear-gradient(45deg, #007bff, #212529);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        body.light-mode .username {
+            color: #6c757d;
+        }
+
+        body.light-mode .stat-number {
+            color: #007bff;
+        }
+
+        body.light-mode .stat-label {
+            color: #6c757d;
+        }
+
+        body.light-mode .profile-card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 123, 255, 0.2);
+            color: #212529;
+        }
+
+        body.light-mode .profile-card:hover {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(0, 123, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 123, 255, 0.2);
+        }
+
+        body.light-mode .card-title {
+            color: #007bff;
+        }
+
+        body.light-mode .progress-item {
+            background: rgba(248, 249, 250, 0.8);
+            color: #212529;
+        }
+
+        body.light-mode .progress-item:hover {
+            background: rgba(233, 236, 239, 0.8);
+        }
+
+        body.light-mode .progress-info h4 {
+            color: #212529;
+        }
+
+        body.light-mode .progress-info p {
+            color: #6c757d;
+        }
+
+        body.light-mode .progress-bar {
+            background: rgba(108, 117, 125, 0.2);
+        }
+
+        body.light-mode .progress-fill {
+            background: linear-gradient(90deg, #007bff, #0056b3);
+        }
+
+        body.light-mode .achievement-badge {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 123, 255, 0.2);
+            color: #212529;
+        }
+
+        body.light-mode .achievement-badge:hover {
+            background: rgba(248, 249, 250, 0.9);
+            box-shadow: 0 10px 20px rgba(0, 123, 255, 0.2);
+        }
+
+        body.light-mode .achievement-badge.earned {
+            background: rgba(0, 123, 255, 0.1);
+            border-color: rgba(0, 123, 255, 0.4);
+        }
+
+        body.light-mode .badge-name {
+            color: #212529;
+        }
+
+        body.light-mode .settings-item {
+            border-bottom: 1px solid rgba(108, 117, 125, 0.2);
+        }
+
+        body.light-mode .settings-item:hover {
+            background: rgba(248, 249, 250, 0.8);
+        }
+
+        body.light-mode .settings-label {
+            color: #212529;
+        }
+
+        body.light-mode .toggle-switch {
+            background: rgba(108, 117, 125, 0.3);
+        }
+
+        body.light-mode .toggle-switch.active {
+            background: #007bff;
+        }
+
+        /* Animated background particles */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00d4ff;
+            opacity: 0.6;
+            animation: float 8s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100px) translateX(50px); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 15, 35, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #00d4ff;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #00d4ff, #0066cc);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(45deg, #00d4ff, #0066cc);
+            color: white;
+        }
+
+        /* Main Content */
+        .main {
+            margin-top: 80px;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Profile Header */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .profile-header:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 212, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #00d4ff, #0066cc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-avatar::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .profile-info h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #00d4ff, #ffffff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .profile-info .username {
+            color: #b0b0b0;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #00d4ff;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #b0b0b0;
+        }
+
+        /* Profile Grid */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .profile-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 212, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: #00d4ff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            font-size: 1.3rem;
+        }
+
+        /* Progress Section */
+        .progress-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .progress-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .progress-info h4 {
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+        }
+
+        .progress-info p {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 100px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #0066cc);
+            border-radius: 3px;
+            transition: width 2s ease;
+        }
+
+        /* Achievement Badges */
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .achievement-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .achievement-badge:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .achievement-badge.earned {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.4);
+        }
+
+        .badge-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-name {
+            font-size: 0.9rem;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Settings Section */
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .settings-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #ffffff;
+        }
+
+        .settings-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #00d4ff;
+        }
+
+        .toggle-knob {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-knob {
+            transform: translateX(26px);
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            background: linear-gradient(45deg, #ff4757, #ff3742);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-stats {
+                justify-content: center;
+            }
+
+            .nav {
+                padding: 1rem;
+            }
+            
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles" id="particles"></div>
+    
+    <header class="header">
+        <nav class="nav">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">ST</div>
+                <span>Syntech</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="dashboard" class="nav-link" title="Dashboard">
+                    <span class="nav-icon">🏠</span>
+                </a></li>
+                <li><a href="challenges" class="nav-link" title="Challenges">
+                    <span class="nav-icon">🎯</span>
+                </a></li>
+                <li><a href="community" class="nav-link" title="Community">
+                    <span class="nav-icon">👥</span>
+                </a></li>
+                <li><a href="profile" class="nav-link active" title="Profile">
+                    <span class="nav-icon">👤</span>
+                </a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="profile-avatar">JD</div>
+                <div class="profile-info">
+                    <h1>John Doe</h1>
+                    <p class="username">@johndoe_dev</p>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">0</div>
+                            <div class="stat-label">Courses Completed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">5</div>
+                            <div class="stat-label">Badges Earned</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">2%</div>
+                            <div class="stat-label">Overall Progress</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">2</div>
+                            <div class="stat-label">Days Streak</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Grid -->
+            <div class="profile-grid">
+                <!-- Learning Progress -->
+                <div class="profile-card">
+                    <h3 class="card-title">
+                        <span class="card-icon">📚</span>
+                        Learning Progress
+                    </h3>
+                    <div class="progress-item">
+                        <div class="progress-info">
+                            <h4>HTML Basics</h4>
+                            <p>4/25 lessons completed</p>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-info">
+                            <h4>CSS Essentials</h4>
+                            <p>0/32 lessons completed</p>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-info">
+                            <h4>JavaScript Fundamentals</h4>
+                            <p>0/28 lessons completed</p>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Achievements & Settings -->
+                <div>
+                    <!-- Achievements -->
+                    <div class="profile-card" style="margin-bottom: 2rem;">
+                        <h3 class="card-title">
+                            <span class="card-icon">🏆</span>
+                            Recent Achievements
+                        </h3>
+                        <div class="achievement-grid">
+                            <div class="achievement-badge earned">
+                                <div class="badge-icon">🎯</div>
+                                <div class="badge-name">First Steps</div>
+                            </div>
+                            <div class="achievement-badge earned">
+                                <div class="badge-icon">🔥</div>
+                                <div class="badge-name">Week Streak</div>
+                            </div>
+                            <div class="achievement-badge earned">
+                                <div class="badge-icon">⚡</div>
+                                <div class="badge-name">Fast Learner</div>
+                            </div>
+                            <div class="achievement-badge">
+                                <div class="badge-icon">🌟</div>
+                                <div class="badge-name">Master</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings -->
+                    <div class="profile-card">
+                        <h3 class="card-title">
+                            <span class="card-icon">⚙️</span>
+                            Settings
+                        </h3>
+                        <div class="settings-item">
+                            <div class="settings-label">
+                                <span>🔔</span>
+                                Push Notifications
+                            </div>
+                            <div class="settings-control">
+                                <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="settings-item">
+                            <div class="settings-label">
+                                <span>📧</span>
+                                Email Updates
+                            </div>
+                            <div class="settings-control">
+                                <div class="toggle-switch" onclick="toggleSwitch(this)">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="settings-item">
+                            <div class="settings-label">
+                                <span>🌙</span>
+                                Dark Mode
+                            </div>
+                            <div class="settings-control">
+                                <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="settings-item">
+                            <div class="settings-label">
+                                <span>🔐</span>
+                                Account Security
+                            </div>
+                            <div class="settings-control">
+                                <a href="login" class="logout-btn">
+                                    <span>🚪</span>
+                                    Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Toggle switch functionality
+        function toggleSwitch(toggle) {
+            toggle.classList.toggle('active');
+            
+            // Check if this is the dark mode toggle
+            const settingsLabel = toggle.parentElement.previousElementSibling;
+            if (settingsLabel && settingsLabel.textContent.includes('Dark Mode')) {
+                toggleDarkMode();
+            }
+        }
+
+        // Dark mode functionality
+        function toggleDarkMode() {
+            const body = document.body;
+            const isDarkMode = !body.classList.contains('light-mode');
+            
+            if (isDarkMode) {
+                // Switch to light mode
+                body.classList.add('light-mode');
+                localStorage.setItem('theme', 'light');
+            } else {
+                // Switch to dark mode
+                body.classList.remove('light-mode');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme on page load
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const darkModeToggle = document.querySelector('.settings-item:nth-child(3) .toggle-switch');
+            
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                if (darkModeToggle) {
+                    darkModeToggle.classList.remove('active');
+                }
+            } else {
+                document.body.classList.remove('light-mode');
+                if (darkModeToggle) {
+                    darkModeToggle.classList.add('active');
+                }
+            }
+        }
+
+        // Navigation interaction
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.getAttribute('href') === '#') {
+                    e.preventDefault();
+                }
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('.header');
+            if (window.scrollY > 50) {
+                header.style.background = 'rgba(15, 15, 35, 0.98)';
+            } else {
+                header.style.background = 'rgba(15, 15, 35, 0.95)';
+            }
+        });
+
+        // Initialize everything on page load
+        window.addEventListener('load', () => {
+            // Load saved theme first
+            loadTheme();
+            
+            // Then animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 500);
+                });
+            }, 1000);
+        });
+
+        // Initialize particles
+        createParticles();
+
+        // Add mouse interaction to logo
+        document.querySelector('.logo').addEventListener('mouseenter', function() {
+            this.querySelector('.logo-icon').style.transform = 'rotate(360deg) scale(1.1)';
+            this.querySelector('.logo-icon').style.transition = 'transform 0.6s ease';
+        });
+
+        document.querySelector('.logo').addEventListener('mouseleave', function() {
+            this.querySelector('.logo-icon').style.transform = 'rotate(0deg) scale(1)';
+        });
+
+        // Achievement badge interactions
+        document.querySelectorAll('.achievement-badge').forEach(badge => {
+            badge.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-5px) scale(1.05)';
+                }, 150);
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-5px)';
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>
